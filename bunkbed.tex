@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{links}{HTML}{12615F}
+\hypersetup{colorlinks=true,allcolors=links,pdftitle={The bunkbed inequality on graphs of treewidth at most two}}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\conn}{\leftrightarrow}
+\title{The bunkbed inequality on graphs of treewidth at most two}
+\author{}\date{Research draft for independent review \enspace$\cdot$\enspace 26 November 2026}
+\begin{document}\maketitle
+\begin{abstract}
+We give a computer-assisted proof of the bunkbed inequality for every pair
+of vertices of a finite graph of treewidth at most two. The proof allows
+prescribed posts and nonuniform horizontal edge probabilities. It also
+applies when exactly one copy of each edge is retained, chosen independently
+and uniformly. The latter gives the outerplanar statement of Linusson's
+Theorem~3.1, whose original proof was withdrawn. Two local gluing operations
+reduce the proof to an invariant cone with 32 integer generators. A compact
+certificate and a standard-library Python verifier accompany the proof.
+\end{abstract}
+
+\section{Statement}
+For a finite loopless graph $G$, write $u_0,u_1$ for the copies of a vertex
+in its two layers. Fix a set of posts $T\subseteq V(G)$ and join $u_0,u_1$
+precisely when $u\in T$. For each base edge $e$, choose which of its copies
+$e_0,e_1$ to retain according to a distribution invariant under their exchange.
+The choices for different base edges are independent. Parallel edges are permitted.
+\begin{theorem}\label{thm}
+If the underlying simple graph of $G$ has treewidth at most two, then
+for every $s,t\in V(G)$,
+\[
+ \PP(s_0\conn t_0)\ \geq\ \PP(s_0\conn t_1).
+\]
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}lp{8.5cm}@{}}
+\hline
+Instance & Assumptions in Theorem~\ref{thm}\\
+\hline
+Strong bond model & The two copies of $e$ are independently open with probability $p_e\in[0,1]$.\\
+Linusson's $\mathrm{BBC}_3^T$ & Exactly one copy of each $e$ is retained, each with probability $1/2$. At every post, a walk can switch layers in either direction.\\
+Random posts & Any distribution of $T$ independent of the horizontal choices is allowed, by conditioning on $T$.\\
+\hline
+\end{tabular}
+\end{center}
+Linusson's outerplanar Theorem~3.1 concerns the second model and its
+bond-model consequences \cite{linusson,erratum}. Outerplanar graphs have
+treewidth at most two. The disproof on general graphs includes a planar
+counterexample \cite{gpz}. Denart proved the strong inequality for graphs
+whose blocks are cycles or have at most four vertices \cite{denart}.
+
+\begin{center}
+{\setlength{\unitlength}{1mm}\begin{picture}(75,36)(-12,-4)
+\put(0.0,0.0){\circle*{1.3}}
+\put(12.0,7.0){\circle*{1.3}}
+\put(22.0,0.0){\circle*{1.3}}
+\put(32.0,7.0){\circle*{1.3}}
+\put(44.0,0.0){\circle*{1.3}}
+\qbezier(0.0,0.0)(11.0,0.0)(22.0,0.0)
+\qbezier(12.0,7.0)(17.0,3.5)(22.0,0.0)
+\qbezier(22.0,0.0)(27.0,3.5)(32.0,7.0)
+\qbezier(32.0,7.0)(38.0,3.5)(44.0,0.0)
+\put(4.0,16.0){\circle*{1.3}}
+\put(16.0,23.0){\circle*{1.3}}
+\put(26.0,16.0){\circle*{1.3}}
+\put(36.0,23.0){\circle*{1.3}}
+\put(48.0,16.0){\circle*{1.3}}
+\qbezier(4.0,16.0)(10.0,19.5)(16.0,23.0)
+\qbezier(16.0,23.0)(26.0,23.0)(36.0,23.0)
+\qbezier(26.0,16.0)(37.0,16.0)(48.0,16.0)
+\color{teal}
+\qbezier(12.0,7.0)(14.0,15.0)(16.0,23.0)
+\color{black}
+\color{teal}
+\qbezier(32.0,7.0)(34.0,15.0)(36.0,23.0)
+\color{black}
+\put(-4.0,-1.0){\makebox(0,0){\small $s_0$}}
+\put(1.0,16.0){\makebox(0,0){\small $s_1$}}
+\put(48.0,-1.0){\makebox(0,0){\small $t_0$}}
+\put(52.0,16.0){\makebox(0,0){\small $t_1$}}
+\end{picture}}
+\par\small A single realization on three triangles. Each horizontal edge occupies
+one layer. Two fixed posts connect the layers.\end{center}
+
+\section{Unmarked two-terminal pieces}
+For a random subgraph with terminals $a,b$, record the partition of
+$a_0,a_1,b_0,b_1$ into connected components. A string encodes the partition
+by assigning successive new blocks labels $0,1,\ldots$ in order of first
+appearance. For example $0102$ identifies exactly $a_0,b_0$. There are 15
+partitions. Call a nonnegative measure $w$ on these partitions admissible if
+it is invariant under simultaneous layer interchange at both ends and satisfies
+\[
+ w(0102)\geq w(0120),\qquad w(0101)\geq w(0110).
+\]
+This cone has 11 generators. For each orbit under independent layer flips
+at the two ends take the sum of its point masses (nine generators). Adjoin
+the sums over the simultaneous-flip orbits of $0102$ and $0101$. Indeed,
+only two independent-flip orbits split into distinct simultaneous-flip
+orbits, namely the four single horizontal or crossed identifications, and the two
+perfect matchings between ends. Subtract the smaller per-state mass on each
+split orbit. The excess belongs to its aligned generator.
+
+The elementary edge law in Theorem~\ref{thm} is a nonnegative combination
+of the discrete partition $0123$, the sum of the two aligned single-edge
+partitions and the aligned double-edge partition $0101$. In particular the
+fair single-color rule uses just the aligned single-edge generator divided
+by two. A post at either end alone gives $0012$ or $0122$ and belongs to the
+cone. An absent edge has law $0123$.
+\begin{lemma}\label{closure}
+Series and parallel gluing of independent admissible gadgets yield
+admissible terminal measures.
+\end{lemma}
+\begin{proof}
+Parallel gluing takes the join of two partitions. In series, identify the
+middle ports layer by layer, take the join, and restrict to the four
+external ports. Both pushforwards are bilinear. For each of the $11^2$
+ordered generator pairs, the algorithm in Section~\ref{cert} sums one unit
+for each pair of partitions in their supports and checks the two
+inequalities and simultaneous flip invariance. There are 242 cases over
+both operations.
+\end{proof}
+
+\section{Keeping track of the source}
+During a sweep the ordered boundary $(a,b)$ has a random partition of
+its four ports. For each partition $p$ and block $C$ of $p$ keep the signed weight
+\[
+ z(p,C)=\PP(\partial=p,\ s_0\text{ is connected to }C)
+        -\PP(\partial=p,\ s_1\text{ is connected to }C).
+\]
+There are 37 pointed partitions $(p,C)$. For each realization either source
+copy is connected to at most one boundary block. Future pieces attach only
+at the boundary. Hence when a block loses all its boundary ports its signed
+weight is discarded. When several blocks merge, their signed weights are
+added. If the source copies are connected, their contributions cancel.
+
+Three operations suffice. First, join an independent gadget across $(a,b)$.
+Second, attach a gadget across $(a,c)$ with $c$ fresh, forget $a$ and retain
+the ordered boundary $(c,b)$. Third, exchange $a$ and $b$, preserving
+layer labels. For either gluing operation an input pointed partition and a
+gadget partition specify the output. Join the equivalences, restrict to the
+new boundary, and mark the block containing the old marked component, if it
+survives. Summing these transitions over a generator's support gives an
+integer linear map. There are 23 maps.
+\begin{lemma}\label{pointed}
+A cone $K\subseteq\mathbb R^{37}$ generated by 32 integer vectors satisfies
+the following properties. (i) it contains the initial state for isolated boundary
+vertices with $s=a$, (ii) all 23 maps preserve it, and (iii) for every $z\in K$
+and $j\in\{a_0,b_0\}$, one has $\sum_{p,C:\, j\in C} z(p,C)\geq0$.
+\end{lemma}
+\begin{proof}
+The certificate in Section~\ref{cert} supplies the generators and verifies
+the assertions using rational arithmetic. For (i) the initial vector has
+entries $+1,-1$ on the singleton blocks of $a_0,a_1$ of $0123$ and is zero
+elsewhere. For (ii) the certificate expresses the image of every generator
+as a nonnegative rational combination. Linearity gives closure for every
+admissible gadget.
+\end{proof}
+
+\section{A sweep covering all pairs}
+It suffices to treat a connected graph and distinct $s,t$. The cases with
+at most two vertices are elementary. A graph of treewidth at most two is a
+partial 2-tree and can be completed to a 2-tree by adding edges, assigned
+the empty law here. A 2-tree starts with an edge. Every subsequent vertex
+forms a triangle with the ends of an existing edge. Build the incidence
+tree whose nodes are the edges and the created triangles, an edge-node being
+adjacent to each triangle containing that edge. This is a tree since each
+extension attaches one triangle-node and two fresh edge-nodes to an existing
+edge-node. The nodes containing any fixed vertex form a connected subtree,
+also by induction.
+
+Place each original edge law on its edge-node. Multiple original edges at
+the same node combine in parallel. Assign each post to one incident
+edge-node by joining the post-only partition there. Pick one edge-node
+containing $s$, another containing $t$, and their unique path in the
+incidence tree. An off-path subtree rooted at an edge $uv$ exposes $u,v$.
+At a child triangle $uvz$, the two child edge subtrees $uz,zv$ combine in
+series. At $uv$, all the resulting triangle pieces and the intrinsic law of
+$uv$ combine in parallel. Connectedness of the incidence subtree for each
+vertex ensures that these pieces share only the specified terminals.
+Induction and Lemma~\ref{closure} make the resulting edge laws admissible.
+The original random choices in different pieces are disjoint.
+
+Start at the first edge-node with an isolated boundary, ordered with $s$
+first. Join the off-path triangle contributions and intrinsic law there.
+A path triangle with entering edge $ab$ and outgoing edge $bc$ has an
+off-path edge $ac$ whose rooted subtree is an admissible gadget. Attach it,
+discard $a$, and retain $(c,b)$. Exchange the boundary order as necessary.
+Then join the off-path contributions and intrinsic law at $bc$. By
+connectedness of its incidence subtree a vertex introduced in this step
+is fresh in the exposed graph, and one discarded cannot occur again.
+If the starting and finishing edge-nodes coincide, only their off-path
+pieces and intrinsic law are needed.
+
+At the final edge the boundary contains $t$. Lemma~\ref{pointed} gives
+$\PP(s_0\conn t_0)-\PP(s_1\conn t_0)\geq0$. Global layer symmetry
+identifies the second probability with $\PP(s_0\conn t_1)$, proving
+Theorem~\ref{thm}.
+
+\section{Reproducing the finite proof}\label{cert}
+The accompanying files are \texttt{certificate.json} and \texttt{verify.py}.
+With them in the same directory, run \texttt{python3 verify.py}.
+No external Python packages are required. The verifier constructs all
+states and maps from partitions using exact integer counts. Its only
+external data are the proposed generators and their coefficient lists.
+Partition strings are ordered lexicographically and blocks by first
+appearance. The nine independent-flip orbit sums are ordered
+lexicographically by their sorted supports, followed by the two aligned
+generators in order $0102,0101$. The operations are the 11 joins, the 11
+attachment/forget operations and the exchange. For each triple $(i,n,d)$
+the verifier checks $n\geq0$, $d>0$ and adds $n/d$ times generator $i$.
+It checks every coordinate of the 736 transfer identities, the initial
+state, both endpoint tests for every generator and Lemma~\ref{closure}.
+Floating-point operations are unnecessary for verification.
+
+A second program, \texttt{independent\_check.py}, builds the transition maps
+using explicit sets of connected ports. On the
+2-tree with triangles $012,123,024,235$, it also exhausts all $2^{18}$
+configurations of the horizontal edge copies. The posts are $0,1,3$,
+the horizontal probabilities are $p_{12}=1/3$ and $p_{23}=2/3$, and all
+others are $1/2$. The exact gap from the sweep agrees with direct
+enumeration for every one of the fifteen vertex pairs.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{linusson} S. Linusson. On percolation and the bunkbed conjecture.
+\emph{Combin. Probab. Comput.} 20 (2011), 103--117.
+\href{https://doi.org/10.1017/S0963548309990666}{doi:10.1017/S0963548309990666}.
+\bibitem{erratum} S. Linusson. Erratum to On Percolation and the Bunkbed Conjecture.
+\emph{Combin. Probab. Comput.} 28 (2019), 917--918.
+\href{https://doi.org/10.1017/S0963548319000038}{doi:10.1017/S0963548319000038}.
+\bibitem{gpz} N. Gladkov, I. Pak, A. Zimin. The bunkbed conjecture is false.
+\emph{Proc. Natl. Acad. Sci. USA} 122 (2025), e2420725122.
+\href{https://doi.org/10.1073/pnas.2420725122}{doi:10.1073/pnas.2420725122}.
+\bibitem{denart} R. Denart. The bunkbed conjecture still holds for cactus
+graphs and for graphs with certain biconnected components.
+\href{https://arxiv.org/abs/2506.09264}{arXiv:2506.09264} (2025).
+\end{thebibliography}
+\end{document}
